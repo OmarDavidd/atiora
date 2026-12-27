@@ -1,15 +1,14 @@
-# Políticas de Seguridad Supabase Storage
+# Portadas en Supabase Storage
 
-## ⚠️ Problema
-El warning de Supabase indica que **cualquier cliente puede listar todos los archivos** del bucket `book-covers` porque la política SELECT es demasiado abierta.
+Las portadas se guardan en el bucket `book-covers`. Con estas políticas, cada persona solo puede ver, subir, cambiar y borrar sus propias imágenes.
 
-## ✅ Solución
+La ruta de cada archivo es `{user_id}/{book_id}/{archivo}.jpg`. Las políticas comprueban que la primera carpeta sea el identificador de quien inició sesión.
 
-Ejecuta este SQL en el **SQL Editor** de tu proyecto Supabase:
+Para aplicarlas, ejecuta este SQL en el editor SQL de tu proyecto:
 
 ```sql
 -- =============================================
--- POLÍTICAS SEGURO PARA BOOK-COVERS BUCKET
+-- POLÍTICAS DEL BUCKET BOOK-COVERS
 -- =============================================
 
 -- 1. ELIMINAR políticas anteriores (si existen)
@@ -58,24 +57,3 @@ USING (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 ```
-
-## 📋 Qué hace cada política:
-
-| Política | Operación | Restricción |
-|----------|-----------|-------------|
-| Owner can view own covers | SELECT | Solo ve sus propias imágenes |
-| Owner can upload own covers | INSERT | Solo sube a su carpeta |
-| Owner can update own covers | UPDATE | Solo modifica sus archivos |
-| Owner can delete own covers | DELETE | Solo elimina sus archivos |
-
-## 🔒 Cómo funciona
-
-El path de archivo debe ser: `{user_id}/{book_id}/{filename.jpg}`
-
-Ejemplo: `abc123-def456-.../book-789/timestamp.jpg`
-
-La política verifica que `storage.foldername(name))[1]` (primera carpeta) coincida con `auth.uid()` del usuario autenticado.
-
-## ✅ Verificar
-
-Después de ejecutar, ve a **Storage** → **book-covers** → debería mostrar "Segura" en verde sin warnings.

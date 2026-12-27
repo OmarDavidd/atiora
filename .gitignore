@@ -49,11 +49,13 @@ app.*.map.json
 .env.*
 .zed
 
-# Documentation (for portfolio, not needed in repo)
-README.md
-DOCUMENTATION.md
+# Internal notes (local only)
+.ia/
+.atl/
 AGENTS.md
-CHANGELOG.md
+DOCUMENTATION.md
+correcciones/
+PROCEDIMIENTO_PRUEBAS.md
 
 # ODD task docs (local only)
 /odd/

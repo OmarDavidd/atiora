@@ -1,55 +1,81 @@
 # Atiora
 
-Aplicación Flutter para seguir lecturas, progreso y estadísticas personales.
+App móvil para registrar lo que lees, tu avance y las notas de cada libro. Hecha con Flutter.
 
-## Tabla de contenido
-- [Stack y requisitos](#stack-y-requisitos)
-- [Configuración rápida](#configuración-rápida)
-- [Scripts útiles](#scripts-útiles)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Seguridad](#seguridad)
-- [Testing](#testing)
+| Inicio | Biblioteca | Estadísticas |
+|:-:|:-:|:-:|
+| <img src="docs/images/inicio.webp" width="220" alt="Inicio con los libros en curso y la actividad del mes"> | <img src="docs/images/biblioteca.webp" width="220" alt="Biblioteca con el avance de cada libro"> | <img src="docs/images/estadisticas.webp" width="220" alt="Estadísticas del mes y totales"> |
 
-## Stack y requisitos
-- Flutter 3.24+ / Dart 3.4+ (constraint `^3.10.7`).
-- Supabase como backend (auth y datos).
-- Hive para cache local.
-- Paquetes destacados: `flutter_bloc`, `get_it`, `supabase_flutter`, `hive`, `dio`, `carousel_slider`, `fl_chart`.
+*Las capturas usan datos de ejemplo.*
 
-## Configuración rápida
+## Qué hace
+
+- Registra libros con autor, género, páginas y portada.
+- Guarda el avance de lectura y cuatro estados: leyendo, completado, pausado y pendiente.
+- Guarda notas por libro, con número de página.
+- Muestra estadísticas del mes y totales.
+- Funciona sin internet: los cambios quedan pendientes y se envían al volver la conexión.
+- Tema claro y oscuro.
+
+## Estado
+
+La versión actual usa una cuenta y Supabase. La siguiente abrirá sin registro y guardará todo en el teléfono con Drift (SQLite).
+
+## Tecnologías
+
+| Parte | Tecnología |
+|---|---|
+| App | Flutter y Dart |
+| Estado | BLoC |
+| Dependencias | get_it |
+| Datos en el teléfono | Hive, cifrado |
+| Nube | Supabase: cuentas, base de datos y portadas |
+| Gráficas | fl_chart |
+
+## Ejecutar
+
+Necesitas Flutter con Dart 3.10.7 o superior y un proyecto de Supabase.
+
+1. Clona el repositorio e instala las dependencias:
+
+   ```bash
+   git clone https://github.com/OmarDavidd/atiora.git
+   cd atiora
+   flutter pub get
+   ```
+
+2. Crea un archivo `.env` en la raíz con los datos de tu proyecto:
+
+   ```bash
+   SUPABASE_URL=https://tu-proyecto.supabase.co
+   SUPABASE_ANON_KEY=tu-clave-publica
+   ```
+
+3. Abre la app con `flutter run`.
+
+El archivo `.env` también hace falta para correr las pruebas, porque forma parte de los recursos de la app.
+
+## Pruebas
+
 ```bash
-git clone <repo>
-cd atiora
-flutter pub get
-cp .env.example .env   # crea el archivo con tus claves Supabase
-flutter run
+flutter analyze
+flutter test
 ```
 
-## Scripts útiles
-| Acción | Comando |
-| --- | --- |
-| APK Release | `flutter build apk --release` |
-| Actualizar dependencias | `flutter pub get` |
-| Formatear código | `dart format lib test` |
-| Análisis estático | `flutter analyze` |
-| Tests completos | `flutter test` |
+## Estructura
 
-## Estructura del proyecto
-- `lib/main.dart`: punto de entrada, inyección de dependencias y theming.
-- `lib/core`: navegación, tema, helpers, almacenamiento local, constantes y utilidades.
-- `lib/data/models`: modelos basados en `equatable` (`BookModel`, `UserModel`, etc.).
-- `lib/features`: dividido por dominio (`auth`, `books`, `dashboards`), cada uno con data/domain/presentation.
-- `test/`: espeja la estructura de `lib/`.
+```text
+lib/
+├── core/        navegación, tema, almacenamiento y utilidades
+├── data/        modelos compartidos
+└── features/    auth, books, dashboards, library y profile
+test/            pruebas de blocs, repositorios, modelos y casos de uso
+```
 
 ## Seguridad
-- **Auth**: Supabase Auth (JWT) - contraseñas nunca almacenadas localmente
-- **BD**: Row Level Security (RLS) con políticas por `user_id`
-- **Storage**: Bucket `book-covers` con políticas de acceso
-- **Contraseñas**: Toggle mostrar/ocultar en login y registro
 
-## Testing
-```bash
-flutter test                    # Todos los tests
-flutter test --coverage         # Con cobertura
-flutter analyze                 # Análisis estático
-```
+- Cada persona solo puede leer y cambiar sus propios datos, con reglas en la base de datos (RLS). Las de las portadas están en [`docs/portadas-supabase.md`](docs/portadas-supabase.md).
+- Los datos guardados en el teléfono están cifrados.
+- La contraseña nunca se guarda en el teléfono.
+
+Hecho por [Omar García](https://github.com/OmarDavidd).
